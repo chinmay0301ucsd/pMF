@@ -1,0 +1,27 @@
+project_name: exp0_opt_inversion
+seed: 42
+
+experiment:
+  id: exp0
+  name: optimization_baseline
+
+generator:
+  checkpoint_path: /work/hdd/bfaz/ctalegaonkar/pMF/weights/pMF-B-16.pt
+  model_str: pmfDiT_B_16
+  frozen: true
+
+sampling:
+  num_steps: 1
+  cfg_omega: 7.5
+  interval_min: 0.1
+  interval_max: 0.8
+
+optimization_baseline:
+  num_test_samples: 1000
+  num_optimization_steps: 500
+  lr: 1.0e-2
+  init_mode: random   # random | zeros
+  image_loss_type: l2
+
+output:
+  root_dir: ./outputs/exp0

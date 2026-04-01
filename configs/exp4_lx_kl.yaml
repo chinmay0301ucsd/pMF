@@ -1,0 +1,60 @@
+project_name: exp4_lx_kl
+seed: 42
+
+experiment:
+  id: exp4
+  name: variational_image_plus_kl
+
+generator:
+  checkpoint_path: /work/hdd/bfaz/ctalegaonkar/pMF/weights/pMF-B-16.pt
+  model_str: pmfDiT_B_16
+  frozen: true
+
+sampling:
+  num_steps: 1
+  cfg_omega: 7.5
+  interval_min: 0.1
+  interval_max: 0.8
+
+inverse_model:
+  mode: variational
+
+training:
+  num_steps: 100000
+  batch_size: 16
+  lr: 1.0e-4
+  optimizer: adamw
+  weight_decay: 0.0
+  grad_clip_norm: 1.0
+  warmup_steps: 1000
+
+logging:
+  scalar_every: 100
+  image_every: 1000
+  checkpoint_every: 5000
+  val_every: 5000
+  num_vis: 8
+
+validation:
+  num_val_samples: 512
+
+evaluation:
+  num_test_samples: 1000
+  run_interpolation: true
+  run_perturbation: true
+  run_refinement_test: true
+
+loss:
+  use_lz: false
+  use_lx: true
+  use_kl: true
+  image_loss_type: l2
+  lambda_x: 1.0
+  beta_kl: 1.0e-4   # sweep: 1e-5, 1e-4, 1e-3, 1e-2
+
+data:
+  precomputed_dir: null   # set to path of precomputed shards to skip on-the-fly generation
+  num_workers: 4
+
+output:
+  root_dir: ./outputs/exp4

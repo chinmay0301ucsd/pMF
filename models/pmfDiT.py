@@ -377,14 +377,25 @@ class pmfDiT(nn.Module):
 
         # We don't explicitly condition on time t, only on h = t - r
         # following https://arxiv.org/abs/2502.13129
-        seq = self._build_sequence(x, h, w, t_min, t_max, y)
+        def _nan(name, t):
+            if torch.isnan(t).any() or torch.isinf(t).any():
+                print(f"  [pmfDiT NaN] {name}")
+                return True
+            return False
 
-        for block in self.shared_blocks:
+        seq = self._build_sequence(x, h, w, t_min, t_max, y)
+        _nan("after _build_sequence", seq)
+
+        for i, block in enumerate(self.shared_blocks):
             seq = block(seq, self.rope_freqs)
+            if _nan(f"shared_block[{i}]", seq):
+                break
 
         u_seq = v_seq = seq
-        for block in self.u_heads:
+        for i, block in enumerate(self.u_heads):
             u_seq = block(u_seq, self.rope_freqs)
+            if _nan(f"u_head[{i}]", u_seq):
+                break
 
         for block in self.v_heads:
             v_seq = block(v_seq, self.rope_freqs)
